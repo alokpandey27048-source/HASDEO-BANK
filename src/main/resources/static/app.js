@@ -5,7 +5,6 @@ let publicCustomerLoginEnabled = true;
 let sessionPingTimer = null;
 let presenceRefreshTimer = null;
 let publicStatusTimer = null;
-let publicStatusBusy = false;
 let isAdminSession = false;
 let lastAnnouncementStamp = null;
 let balanceRefreshTimer = null;
@@ -19,7 +18,7 @@ function openLogin(){openCustomerLogin();}
 function openCustomerLogin(){showAuthForm('customer');$('loginModal').classList.remove('hidden');}
 function openSignup(){showAuthForm('signup');$('loginModal').classList.remove('hidden');}
 function openAdminLogin(){showAuthForm('admin');$('loginModal').classList.remove('hidden');}
-function showAuthForm(mode){const forms={customer:'customerLoginForm',signup:'signupForm',admin:'loginForm'};if((mode==='signup'&&!publicCustomerSignupEnabled)||(mode==='customer'&&!publicCustomerLoginEnabled)){Object.values(forms).forEach(id=>$(id).classList.add('hidden'));$('loginModal').classList.remove('hidden');$('authTitle').innerHTML=mode==='signup'?'Signups are <em>paused.</em>':'Customer login is <em>paused.</em>';$('authDescription').textContent='This customer access option is temporarily disabled by the website owner.';$('loginError').textContent=mode==='signup'?'New customer signups are temporarily closed.':'Customer login is temporarily disabled.';return;}Object.values(forms).forEach(id=>$(id).classList.add('hidden'));$(forms[mode]).classList.remove('hidden');$('loginError').textContent='';$('authTitle').innerHTML=mode==='signup'?'Create your <em>account.</em>':mode==='admin'?'Admin <em>sign in.</em>':'Customer <em>sign in.</em>';$('authDescription').textContent=mode==='signup'?'Create a free educational demo account.':mode==='admin'?'Separate secure access for the website administrator.':'Sign in to your educational demo account.';}
+function showAuthForm(mode){const forms={customer:'customerLoginForm',signup:'signupForm',admin:'loginForm',forgot:'forgotPasswordForm'};if((mode==='signup'&&!publicCustomerSignupEnabled)||(mode==='customer'&&!publicCustomerLoginEnabled)){Object.values(forms).forEach(id=>$(id).classList.add('hidden'));$('loginModal').classList.remove('hidden');$('authTitle').innerHTML=mode==='signup'?'Signups are <em>paused.</em>':'Customer login is <em>paused.</em>';$('authDescription').textContent='This customer access option is temporarily disabled by the website owner.';$('loginError').textContent=mode==='signup'?'New customer signups are temporarily closed.':'Customer login is temporarily disabled.';return;}Object.values(forms).forEach(id=>$(id).classList.add('hidden'));$(forms[mode]).classList.remove('hidden');$('loginError').textContent='';$('authTitle').innerHTML=mode==='signup'?'Create your <em>account.</em>':mode==='admin'?'Admin <em>sign in.</em>':mode==='forgot'?'Reset your <em>password.</em>':'Customer <em>sign in.</em>';$('authDescription').textContent=mode==='signup'?'Create a free educational demo account.':mode==='admin'?'Separate secure access for the website administrator.':mode==='forgot'?'Verify your registered email to reset your password.':'Sign in to your educational demo account.';}
 function closeLogin(){ $('loginModal').classList.add('hidden'); }
 function toast(message){ const el=$('toast'); el.textContent=message; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2800); }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -54,25 +53,24 @@ function syncPageVisibility(){
   const dashboardOpen=!$('dashboard').classList.contains('hidden');
   // Keep the authenticated dashboard independent from the landing page's document flow.
   document.body.classList.toggle('dashboard-active',dashboardOpen);
-  document.querySelector('.topbar').classList.toggle('hidden',dashboardOpen);
-  document.querySelector('main').classList.toggle('hidden',dashboardOpen);
-  document.querySelector('footer').classList.toggle('hidden',dashboardOpen);
+  const maintenanceVisible=publicMaintenance&&!isAdminSession&&!dashboardOpen;
+  $('maintenanceScreen').classList.toggle('hidden',!maintenanceVisible);
+  document.querySelector('.topbar').classList.toggle('hidden',dashboardOpen||maintenanceVisible);
+  document.querySelector('main').classList.toggle('hidden',dashboardOpen||maintenanceVisible);
+  document.querySelector('footer').classList.toggle('hidden',dashboardOpen||maintenanceVisible);
 }
 
-async function retryMaintenanceStatus(){ await checkPublicStatus(); }
-
 async function checkPublicStatus(){
-  if(publicStatusBusy) return;
-  publicStatusBusy=true;
   try{
     const status=await api('/public/status',null,'GET');
-    publicMaintenance=false;
+    publicMaintenance=Boolean(status.maintenance);
     publicCustomerSignupEnabled=status.customerSignupEnabled!==false;
     publicCustomerLoginEnabled=status.customerLoginEnabled!==false;
     document.querySelector('.nav-signup')?.classList.toggle('hidden',!publicCustomerSignupEnabled);
     document.querySelector('.nav-login')?.classList.toggle('hidden',!publicCustomerLoginEnabled);
     $('customerLoginSwitch')?.classList.toggle('hidden',!publicCustomerLoginEnabled);
     $('customerSignupSwitch')?.classList.toggle('hidden',!publicCustomerSignupEnabled);
+    $('maintenanceMessage').textContent=status.message||'The website is temporarily unavailable.';
     if(status.siteTitle) document.title=status.siteTitle+' | Banking, made premium';
     $('announcementBar').textContent=status.announcement||'';
     $('announcementBar').classList.toggle('hidden',!status.announcement);
@@ -84,7 +82,6 @@ async function checkPublicStatus(){
     }
     syncPageVisibility();
   }catch(error){console.warn('Could not load public website status:',error.message);}
-  finally{publicStatusBusy=false;}
 }
 
 function renderDashboardServices(){
@@ -107,8 +104,7 @@ async function enterDashboard(role){
   $('dashboard').dataset.role=role;
   document.querySelector('.admin-pill').innerHTML='<span></span> '+(isAdmin?'Admin demo':'Customer demo');
   document.querySelector('.side .brand small').textContent=isAdmin?'ADMIN PORTAL':'CUSTOMER PORTAL';
-  try{await loadAccount();}catch(error){if(!publicMaintenance)throw error;}
-  if(isAdmin)await loadOwnerOverview();
+  await loadAccount();if(isAdmin)await loadOwnerOverview();
   const savedLanguage=localStorage.getItem('hasdeoLanguage');if(savedLanguage&&$('languageSelect')){$('languageSelect').value=savedLanguage;$('languageSelect').dispatchEvent(new Event('change'));}
   if(sessionPingTimer)clearInterval(sessionPingTimer);api('/session/ping',{}).catch(()=>{});sessionPingTimer=setInterval(()=>api('/session/ping',{}).catch(()=>{}),20000);
   if(balanceRefreshTimer)clearInterval(balanceRefreshTimer);
@@ -126,7 +122,7 @@ async function enterDashboard(role){
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/login',{username:$('username').value.trim(),password:$('password').value});await enterDashboard('ADMIN');}catch(err){$('loginError').textContent=err.message;}});
 $('customerLoginForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/customer-login',{username:$('customerLoginUsername').value.trim(),password:$('customerLoginPassword').value});await enterDashboard('CUSTOMER');}catch(err){$('loginError').textContent=err.message;}});
-$('signupForm').addEventListener('submit',async e=>{e.preventDefault();if($('signupPassword').value!==$('signupConfirm').value){$('loginError').textContent='Passwords do not match.';return;}try{const result=await api('/signup',{name:$('signupName').value.trim(),username:$('signupUsername').value.trim(),email:$('signupEmail').value.trim(),cardTier:$('signupCardTier').value,password:$('signupPassword').value});$('signupForm').reset();if(result.requiresLogin){$('loginError').textContent=result.message||'Account created, but customer login is currently disabled. Please contact the website owner.';toast('Demo account created; login is currently OFF.');return;}await enterDashboard('CUSTOMER');toast('Your demo account has been created.');}catch(err){$('loginError').textContent=err.message;}});
+$('signupForm').addEventListener('submit',async e=>{e.preventDefault();if($('signupPassword').value!==$('signupConfirm').value){$('loginError').textContent='Passwords do not match.';return;}try{const result=await api('/signup',{name:$('signupName').value.trim(),username:$('signupUsername').value.trim(),email:$('signupEmail').value.trim(),cardTier:document.querySelector('input[name=signupCardTierChoice]:checked')?.value||'Royal Crown',transferCode:$('signupTransferCode').value.trim(),password:$('signupPassword').value});$('signupForm').reset();if(result.requiresLogin){$('loginError').textContent=result.message||'Account created, but customer login is currently disabled. Please contact the website owner.';toast('Demo account created; login is currently OFF.');return;}await enterDashboard('CUSTOMER');toast('Your demo account has been created.');}catch(err){$('loginError').textContent=err.message;}});
 
 async function loadAccount(){
   const data=await api('/account',null,'GET');
@@ -153,14 +149,18 @@ function renderQrCode(){
   const profileUrl=window.location.origin+'/card.html?token='+encodeURIComponent(token);$('qrCodeLabel').textContent='Scan to view your public demo card profile · '+String(latestAccountData.cardTier||'Classic')+' Card';
   if(window.QRCode)new QRCode(box,{text:profileUrl,width:128,height:128,colorDark:'#102b4b',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});else box.textContent='QR library unavailable';
 }
-const cardTierThemes={Classic:'tier-classic',Silver:'tier-silver',Gold:'tier-gold',Platinum:'tier-platinum',Royal:'tier-royal'};
-const cardTierEmblems={Classic:'◈',Silver:'❄',Gold:'♛',Platinum:'✦',Royal:'🦁'};
-const cardTierCaptions={Classic:'SIGNATURE COLLECTION',Silver:'SILVER EDITION',Gold:'GOLD SIGNATURE',Platinum:'PLATINUM RESERVE',Royal:'ROYAL HERITAGE'};
-function applyCardTier(tier){const safe=Object.prototype.hasOwnProperty.call(cardTierThemes,tier)?tier:'Classic';document.querySelectorAll('#customerAccountCard .account-card-visual, #serviceWorkspace .account-card-visual').forEach(el=>{el.classList.remove(...Object.values(cardTierThemes));el.classList.add(cardTierThemes[safe]);const emblem=el.querySelector('.card-art-emblem');if(emblem){emblem.className='card-art-emblem emblem-'+safe.toLowerCase();emblem.textContent=cardTierEmblems[safe];}const caption=el.querySelector('.card-art-caption');if(caption)caption.textContent=cardTierCaptions[safe];});const label=$('currentCardTier');if(label)label.textContent=safe+' Card';const cardLabel=$('detailCardTier');if(cardLabel)cardLabel.textContent=safe.toUpperCase()+' DEMO CARD';const mainEmblem=$('accountCardEmblem');if(mainEmblem){mainEmblem.className='card-art-emblem emblem-'+safe.toLowerCase();mainEmblem.textContent=cardTierEmblems[safe];}const mainCaption=$('accountCardCaption');if(mainCaption)mainCaption.textContent=cardTierCaptions[safe];if(latestAccountData)latestAccountData.cardTier=safe;}
-const cardTierDescriptions={Classic:'Midnight navy, silver lines and a clean signature crest',Silver:'Ice-silver metal, pearl highlights and a crystal emblem',Gold:'Champagne gold, dark bronze details and a royal crown',Platinum:'Graphite black, platinum edges and a luminous star',Royal:'Imperial purple, antique gold ornaments and a crowned lion crest'};
-function openCardUpgrade(){const modal=$('cardUpgradeModal'),choices=$('cardTierChoices');if(!modal||!choices)return;const current=latestAccountData?.cardTier||'Classic';choices.innerHTML=Object.keys(cardTierThemes).map(tier=>`<button type="button" class="card-tier-choice ${cardTierThemes[tier]} ${tier===current?'selected':''}" data-card-tier="${tier}"><span class="tier-preview"><b>HASDEO <small>BANK</small></b><span class="tier-preview-emblem">${cardTierEmblems[tier]}</span><small>${cardTierCaptions[tier]}</small><i>•••• &nbsp; •••• &nbsp; •••• &nbsp; ${escapeHtml(String(latestAccountData?.cardNumber||'0000').slice(-4))}</i></span><strong>${tier} Card</strong><small>${cardTierDescriptions[tier]}</small>${tier===current?'<em>Current card</em>':''}</button>`).join('');$('cardUpgradeFeedback').textContent='';modal.classList.remove('hidden');}
+const cardTierThemes={Classic:'tier-classic',Silver:'tier-silver',Gold:'tier-gold',Platinum:'tier-platinum',Royal:'tier-royal','Royal Crown':'tier-royal-crown','Royal Signature':'tier-royal-signature','Royal Legend':'tier-royal-legend','Royal Elegance':'tier-royal-elegance','Royal Infinity':'tier-royal-infinity','Royal Empire':'tier-royal-empire'};
+const cardTierEmblems={Classic:'◈',Silver:'❄',Gold:'♛',Platinum:'✦',Royal:'🦁','Royal Crown':'♛','Royal Signature':'H','Royal Legend':'♌','Royal Elegance':'✿','Royal Infinity':'∞','Royal Empire':'♜'};
+const cardTierCaptions={Classic:'SIGNATURE COLLECTION',Silver:'SILVER EDITION',Gold:'GOLD SIGNATURE',Platinum:'PLATINUM RESERVE',Royal:'ROYAL HERITAGE','Royal Crown':'ROYAL CROWN','Royal Signature':'ROYAL SIGNATURE','Royal Legend':'ROYAL LEGEND','Royal Elegance':'ROYAL ELEGANCE','Royal Infinity':'ROYAL INFINITY','Royal Empire':'ROYAL EMPIRE'};
+function applyCardTier(tier){const safe=Object.prototype.hasOwnProperty.call(cardTierThemes,tier)?tier:'Royal Crown';const cls=cardTierThemes[safe];document.body.classList.remove('card-theme-classic','card-theme-silver','card-theme-gold','card-theme-platinum','card-theme-royal','card-theme-royal-crown','card-theme-royal-signature','card-theme-royal-legend','card-theme-royal-elegance','card-theme-royal-infinity','card-theme-royal-empire');document.body.classList.add('card-theme-'+safe.toLowerCase().replaceAll(' ','-'));document.querySelectorAll('#customerAccountCard .account-card-visual, #serviceWorkspace .account-card-visual').forEach(el=>{el.classList.remove(...Object.values(cardTierThemes));el.classList.add(cls);const emblem=el.querySelector('.card-art-emblem');if(emblem){emblem.className='card-art-emblem emblem-'+safe.toLowerCase().replaceAll(' ','-');emblem.textContent=cardTierEmblems[safe];}const caption=el.querySelector('.card-art-caption');if(caption)caption.textContent=cardTierCaptions[safe];});const label=$('currentCardTier');if(label)label.textContent=safe+' Card';const cardLabel=$('detailCardTier');if(cardLabel)cardLabel.textContent=safe.toUpperCase()+' DEMO CARD';const mainEmblem=$('accountCardEmblem');if(mainEmblem){mainEmblem.className='card-art-emblem emblem-'+safe.toLowerCase().replaceAll(' ','-');mainEmblem.textContent=cardTierEmblems[safe];}const mainCaption=$('accountCardCaption');if(mainCaption)mainCaption.textContent=cardTierCaptions[safe];if(latestAccountData)latestAccountData.cardTier=safe;}
+const cardTierDescriptions={'Royal Crown':'Imperial violet, gold crown and luminous royal detailing','Royal Signature':'Black marble, champagne gold and signature monogram','Royal Legend':'Midnight blue, celestial detailing and crowned lion','Royal Elegance':'Pearl ivory, champagne gold and jeweled floral ornament','Royal Infinity':'Obsidian black, gold lattice and infinity crest','Royal Empire':'Emerald marble, antique gold and imperial columns',Classic:'Midnight navy and silver',Silver:'Ice silver and pearl',Gold:'Champagne gold',Platinum:'Graphite and platinum',Royal:'Imperial purple and gold'};
+function openCardUpgrade(){const modal=$('cardUpgradeModal'),choices=$('cardTierChoices');if(!modal||!choices)return;const current=latestAccountData?.cardTier||'Royal Crown';const tiers=['Royal Crown','Royal Signature','Royal Legend','Royal Elegance','Royal Infinity','Royal Empire'];choices.innerHTML=tiers.map(tier=>`<button type="button" class="card-tier-choice ${cardTierThemes[tier]} ${tier===current?'selected':''}" data-card-tier="${tier}"><span class="tier-preview"><b>HASDEO <small>BANK</small></b><span class="tier-preview-emblem">${cardTierEmblems[tier]}</span><small>${cardTierCaptions[tier]}</small><i>•••• &nbsp; •••• &nbsp; •••• &nbsp; ${escapeHtml(String(latestAccountData?.cardNumber||'0000').slice(-4))}</i></span><strong>${tier}</strong><small>${cardTierDescriptions[tier]}</small>${tier===current?'<em>Current card</em>':''}</button>`).join('');$('cardUpgradeFeedback').textContent='';modal.classList.remove('hidden');}
 async function chooseCardTier(tier){const feedback=$('cardUpgradeFeedback');try{const result=await api('/customer/card-tier',{cardTier:tier});latestAccountData.cardTier=result.cardTier;applyCardTier(result.cardTier);$('cardUpgradeModal').classList.add('hidden');toast(result.message||'Demo card style updated.');}catch(error){feedback.textContent=error.message;}}
 $('openCardUpgrade')?.addEventListener('click',openCardUpgrade);$('closeCardUpgrade')?.addEventListener('click',()=>$('cardUpgradeModal').classList.add('hidden'));$('cardUpgradeModal')?.addEventListener('click',e=>{if(e.target===$('cardUpgradeModal'))$('cardUpgradeModal').classList.add('hidden');});$('cardTierChoices')?.addEventListener('click',e=>{const choice=e.target.closest('[data-card-tier]');if(choice)chooseCardTier(choice.dataset.cardTier);});
+$('showForgotPassword')?.addEventListener('click',()=>showAuthForm('forgot'));
+$('backToCustomerLogin')?.addEventListener('click',()=>showAuthForm('customer'));
+$('sendResetOtp')?.addEventListener('click',async()=>{try{const r=await api('/forgot-password/request',{username:$('forgotUsername').value.trim(),email:$('forgotEmail').value.trim()});$('loginError').textContent=r.message;toast('If details match, the reset code has been emailed.');}catch(e){$('loginError').textContent=e.message;}});
+$('forgotPasswordForm')?.addEventListener('submit',async e=>{e.preventDefault();try{const r=await api('/forgot-password/reset',{username:$('forgotUsername').value.trim(),email:$('forgotEmail').value.trim(),otp:$('forgotOtp').value.trim(),newPassword:$('forgotNewPassword').value});$('loginError').textContent=r.message;toast(r.message);$('forgotPasswordForm').reset();showAuthForm('customer');}catch(err){$('loginError').textContent=err.message;}});
 function updateSavingsGoal(){
   const goal=JSON.parse(localStorage.getItem('hasdeoDemoGoal')||'null');const bar=$('goalProgressBar');if(!bar)return;
   if(!goal){$('goalProgressText').textContent='No savings goal set.';bar.style.width='0%';return;}
@@ -234,6 +234,7 @@ async function loadOwnerTab(tab){
   try{
     if(tab==='customers') await loadCustomers();
     if(tab==='transactions') await loadOwnerTransactions();
+    if(tab==='maintenance') await loadMaintenance();
     if(tab==='sessions') await loadSessions();
     if(tab==='presence'){await loadLivePresence();await loadPresenceHistory();presenceRefreshTimer=setInterval(()=>{loadLivePresence().catch(()=>{});loadPresenceHistory().catch(()=>{});},15000);}
     if(tab==='activity') await loadActivity();
@@ -304,6 +305,14 @@ async function loadOwnerTransactions(){
   const rows=await api('/owner/transactions',null,'GET');
   $('ownerTransactionRows').innerHTML=rows.map(t=>`<tr><td>${escapeHtml(t.id)}</td><td>${escapeHtml(t.description)}</td><td>${escapeHtml(formatTransactionDate(t))}</td><td>${escapeHtml(t.type)}</td><td class="right ${t.type==='CREDIT'?'credit':'debit'}">${t.type==='CREDIT'?'+':'−'} ${money(t.amount)}</td></tr>`).join('')||'<tr><td colspan="5">No transactions.</td></tr>';
 }
+async function loadMaintenance(){
+  const data=await api('/owner/settings',null,'GET');
+  $('maintenanceToggle').checked=Boolean(data.maintenance);$('maintenanceText').value=data.maintenanceMessage||'';$('maintenanceState').textContent=data.maintenance?'MAINTENANCE ON · Customers blocked':'MAINTENANCE OFF · Website available';
+}
+$('saveMaintenance').addEventListener('click',async()=>{
+  try{const result=await api('/owner/maintenance',{enabled:$('maintenanceToggle').checked,message:$('maintenanceText').value});await checkPublicStatus();$('maintenanceState').textContent=result.maintenance?'MAINTENANCE ON · Customers blocked':'MAINTENANCE OFF · Website available';toast(result.maintenance?'Maintenance mode enabled. Customer access is blocked.':'Maintenance mode disabled. Website is available.');}
+  catch(error){toast(error.message);}
+});
 async function loadSessions(){
   const rows=await api('/owner/sessions',null,'GET');
   $('sessionRows').innerHTML=rows.map(s=>`<tr><td>${escapeHtml(s.username)}</td><td>${escapeHtml(s.role||'ADMIN')}</td><td>${escapeHtml(s.loginAt)}</td><td>${escapeHtml(s.lastSeenAt)}</td><td>${escapeHtml(s.logoutAt)}</td><td><span class="owner-status ${s.status==='ACTIVE'?'':s.status.toLowerCase()}">${escapeHtml(s.status)}</span></td></tr>`).join('')||'<tr><td colspan="6">No login history.</td></tr>';
@@ -441,7 +450,7 @@ async function restoreSession(){
   }catch(error){console.warn('Could not restore the previous session:',error.message);}
 }
 window.addEventListener('keydown',e=>{if(e.key==='Escape')closeLogin();});
-(async()=>{await checkPublicStatus();await restoreSession();await checkPublicStatus();publicStatusTimer=setInterval(checkPublicStatus,2000);})();
+(async()=>{await checkPublicStatus();await restoreSession();await checkPublicStatus();publicStatusTimer=setInterval(checkPublicStatus,15000);})();
 
 // Individual service workspaces: each tile opens its own focused dashboard while the original site stays intact.
 const serviceDefinitions=[

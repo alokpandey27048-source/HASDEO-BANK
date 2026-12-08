@@ -53,6 +53,13 @@ public class AdminMailService {
         return true;
     }
 
+    public void sendTo(String address, String subject, String body) {
+        if (!isConfigured()) throw new IllegalStateException("Gmail SMTP is not configured.");
+        SimpleMailMessage mail = new SimpleMailMessage();
+        mail.setTo(address); mail.setSubject(subject); mail.setText(body); mail.setFrom(from);
+        sender.send(mail);
+    }
+
     private void send(String subject, String body) {
         SimpleMailMessage mail = new SimpleMailMessage();
         mail.setTo(recipient);

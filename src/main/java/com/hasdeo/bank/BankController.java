@@ -39,6 +39,8 @@ public class BankController {
     private final SupportTicketRepository supportRepository;
     private final com.hasdeo.bank.service.AdminMailService mailService;
     private final com.hasdeo.bank.service.SupportAiService supportAiService;
+    private final java.util.concurrent.ConcurrentHashMap<String, ResetOtp> passwordResetOtps = new java.util.concurrent.ConcurrentHashMap<>();
+    private record ResetOtp(String code, Instant expiresAt, int attempts) {}
 
     @Value("${ADMIN_USERNAME:}") private String adminUsername;
     @Value("${ADMIN_PASSWORD:}") private String adminPassword;
@@ -94,8 +96,11 @@ public class BankController {
         if(!username.matches("[a-z0-9._-]{4,40}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Username must be 4-40 characters (letters, numbers, dot, underscore or hyphen).");
         if(password.length()<8 || password.length()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Password must be at least 8 characters.");
         if(customerRepository.existsByUsername(username)) throw new ResponseStatusException(HttpStatus.CONFLICT,"Username already exists.");
-        String code=uniqueDigits(4,true), card=uniqueDigits(16,false);
-        String cardTier=validCardTier(body.getOrDefault("cardTier","Classic"));
+        String code=body.getOrDefault("transferCode","").trim();
+        if(!code.matches("\\d{4}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a 4-digit transfer code.");
+        if(customerRepository.existsByTransferCode(code)) throw new ResponseStatusException(HttpStatus.CONFLICT,"This 4-digit transfer code is already taken. Choose another one.");
+        String card=uniqueDigits(16,false);
+        String cardTier=validCardTier(body.getOrDefault("cardTier","Royal Crown"));
         DemoCustomer c=new DemoCustomer("HBC"+UUID.randomUUID().toString().replace("-","").substring(0,10).toUpperCase(Locale.ROOT),name,"",email,"Savings");
         c.setUsername(username); c.setPasswordHash(hashPassword(password)); c.setTransferCode(code); c.setCardNumber(card); c.setCardTier(cardTier); c.setQrToken(newQrToken()); c.setBalance(BigDecimal.ZERO);
         c=customerRepository.save(c);
@@ -108,6 +113,39 @@ public class BankController {
         sessionRepository.save(new AdminSessionRecord(sessionHash(session),username,"CUSTOMER"));
         activityRepository.save(new ActivityLog(username,"PRESENCE_ONLINE","Customer session started through signup"));
         return customerSessionMap(c);
+    }
+
+    @PostMapping("/forgot-password/request")
+    public Map<String,Object> requestPasswordReset(@RequestBody Map<String,String> body) {
+        String username=body.getOrDefault("username","").trim().toLowerCase(Locale.ROOT);
+        String email=body.getOrDefault("email","").trim().toLowerCase(Locale.ROOT);
+        DemoCustomer c=customerRepository.findByUsername(username).orElse(null);
+        if(c==null || c.getEmailLabel()==null || !c.getEmailLabel().trim().equalsIgnoreCase(email) || email.isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Username and registered email do not match.");
+        if(!mailService.isConfigured()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Password reset email is not configured. Contact the website owner.");
+        String otp=String.format(Locale.ROOT,"%06d",new SecureRandom().nextInt(1_000_000));
+        passwordResetOtps.put(username,new ResetOtp(otp,Instant.now().plusSeconds(600),0));
+        mailService.sendTo(email,"HASDEO BANK password reset code","Your password reset code is: "+otp+"\n\nIt expires in 10 minutes. If you did not request this, ignore this email.\n\nEducational demo only.");
+        return Map.of("success",true,"message","If the account details match, a reset code has been sent to your registered email.");
+    }
+
+    @PostMapping("/forgot-password/reset") @Transactional
+    public Map<String,Object> resetPassword(@RequestBody Map<String,String> body) {
+        String username=body.getOrDefault("username","").trim().toLowerCase(Locale.ROOT);
+        String email=body.getOrDefault("email","").trim().toLowerCase(Locale.ROOT);
+        String otp=body.getOrDefault("otp","").trim();
+        String next=body.getOrDefault("newPassword","");
+        if(next.length()<8 || next.length()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"New password must be 8-100 characters.");
+        DemoCustomer c=customerRepository.findByUsername(username).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid or expired reset code."));
+        if(c.getEmailLabel()==null || !c.getEmailLabel().trim().equalsIgnoreCase(email)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid or expired reset code.");
+        ResetOtp reset=passwordResetOtps.get(username);
+        if(reset==null || Instant.now().isAfter(reset.expiresAt()) || reset.attempts()>=5 || !reset.code().equals(otp)) {
+            if(reset!=null) passwordResetOtps.put(username,new ResetOtp(reset.code(),reset.expiresAt(),reset.attempts()+1));
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid or expired reset code.");
+        }
+        c.setPasswordHash(hashPassword(next)); customerRepository.save(c); passwordResetOtps.remove(username);
+        activityRepository.save(new ActivityLog(username,"CUSTOMER_PASSWORD_RESET","Customer reset password using email verification"));
+        return Map.of("success",true,"message","Password updated. You can now sign in.");
     }
 
     @PostMapping("/customer-login") @Transactional
@@ -206,7 +244,7 @@ public class BankController {
         Map<String,Object> result=new LinkedHashMap<>();result.put("name",name);result.put("cardNumber",card);result.put("accountNumber",card);result.put("transferCode",code);result.put("accountType",accountType);result.put("cardTier",customer==null?"Royal":customer.getCardTier());result.put("qrToken",customer==null?"":customer.getQrToken());result.put("status",status);result.put("balance",balance);result.put("role",customer==null?"ADMIN":"CUSTOMER");result.put("transactions",tx.stream().map(this::toTransactionMap).toList());return result;
     }
 
-    private static final Set<String> CARD_TIERS=Set.of("Classic","Silver","Gold","Platinum","Royal");
+    private static final Set<String> CARD_TIERS=Set.of("Classic","Silver","Gold","Platinum","Royal","Royal Crown","Royal Signature","Royal Legend","Royal Elegance","Royal Infinity","Royal Empire");
     private String validCardTier(String value){String tier=value==null?"Classic":value.trim();if(!CARD_TIERS.contains(tier))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid demo card tier.");return tier;}
     private String newQrToken(){byte[] bytes=new byte[24];new SecureRandom().nextBytes(bytes);return HexFormat.of().formatHex(bytes);}
 
