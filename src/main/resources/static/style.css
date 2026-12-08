@@ -229,3 +229,66 @@
 .card-theme-royal-crown .side-link.active,.card-theme-royal-signature .side-link.active,.card-theme-royal-legend .side-link.active,.card-theme-royal-infinity .side-link.active,.card-theme-royal-empire .side-link.active{color:var(--gold)!important}
 .card-theme-royal-crown .feature-card,.card-theme-royal-signature .feature-card,.card-theme-royal-legend .feature-card,.card-theme-royal-elegance .feature-card,.card-theme-royal-infinity .feature-card,.card-theme-royal-empire .feature-card,.card-theme-royal-crown .stat-card,.card-theme-royal-signature .stat-card,.card-theme-royal-legend .stat-card,.card-theme-royal-elegance .stat-card,.card-theme-royal-infinity .stat-card,.card-theme-royal-empire .stat-card{border-top:2px solid color-mix(in srgb,var(--gold) 55%,transparent)}
 .card-theme-royal-crown .balance,.card-theme-royal-crown .stat-value,.card-theme-royal-signature .balance,.card-theme-royal-signature .stat-value,.card-theme-royal-legend .balance,.card-theme-royal-legend .stat-value,.card-theme-royal-elegance .balance,.card-theme-royal-elegance .stat-value,.card-theme-royal-infinity .balance,.card-theme-royal-infinity .stat-value,.card-theme-royal-empire .balance,.card-theme-royal-empire .stat-value{color:var(--navy)}
+
+
+/* Sidebar full-height/background fix: keep every navigation item inside the same panel. */
+.dashboard > .side{box-sizing:border-box;min-height:100vh;height:auto;align-self:stretch;position:relative;overflow:visible;background-color:#06131f!important;background-image:linear-gradient(180deg,rgba(31,24,20,.42) 0%,rgba(6,19,31,.98) 42%,#06131f 100%)!important;}
+.dashboard > .side .dashboard-service-nav{width:100%;min-width:0;}
+.dashboard > .side .side-link{box-sizing:border-box;max-width:100%;}
+@media(max-width:900px){
+ .dashboard > .side{width:100%;min-height:100vh;height:auto;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;padding:18px 16px 24px;}
+ .dashboard > .side .side-label{display:block;margin:24px 0 10px 10px;}
+ .dashboard > .side .side-link{display:block;flex:0 0 auto;width:100%;text-align:left;white-space:normal;padding:12px 10px;font-size:12px;}
+ .dashboard > .side .dashboard-service-nav{display:grid;gap:3px;margin:4px 0 12px;}
+ .dashboard > .side .side-bottom{position:static;margin:18px 0 0;display:block;}
+ .dashboard > .side .side-bottom small{display:block;}
+}
+
+/* Exact six supplied Hasdeo royal card artworks and matching dashboard palettes */
+.signup-card-grid .mini-card{height:106px!important;position:relative;overflow:hidden;background-size:cover!important;background-position:center!important;border:1px solid #d8bd7a!important;box-shadow:0 5px 16px #0003,inset 0 0 0 1px #fff5!important}
+.signup-card-grid .mini-card b{position:absolute;left:9px;top:8px;font-size:8px!important;color:#fff!important;text-shadow:0 1px 4px #000;letter-spacing:1px}
+.mini-heritage{background-image:url('/royal-cards/royal-1.png')!important}.mini-luxury{background-image:url('/royal-cards/royal-2.png')!important}.mini-infinity{background-image:url('/royal-cards/royal-3.png')!important}.mini-elite{background-image:url('/royal-cards/royal-4.png')!important}.mini-diamond{background-image:url('/royal-cards/royal-5.png')!important}.mini-platinum{background-image:url('/royal-cards/royal-6.png')!important}
+.account-card-visual{background-image:linear-gradient(90deg,#090b12 0%,#090b12 46%,#090b1210 76%),var(--royal-art)!important;background-size:100% 100%,200% 100%!important;background-position:center,right center!important;background-repeat:no-repeat!important;border:1.5px solid #d9bd79!important}
+.account-card-visual .card-art-emblem,.account-card-visual .card-art-caption{display:none!important}
+.card-tier-choice .tier-preview{height:116px!important;min-height:116px!important;background-size:cover!important;background-position:center!important;border:1px solid #d9bd79!important;position:relative;overflow:hidden}
+.card-tier-choice .tier-preview>*{display:none!important}
+.card-theme-royal-heritage{--navy:#32104b;--navy2:#4a1767;--gold:#d9b66b;--royal-bg:#f5eff9}
+.card-theme-royal-luxury{--navy:#111014;--navy2:#28232a;--gold:#d7b66e;--royal-bg:#f4f1ed}
+.card-theme-royal-infinity{--navy:#071b3b;--navy2:#123b70;--gold:#d9bd79;--royal-bg:#edf3fa}
+.card-theme-royal-elite{--navy:#111318;--navy2:#292b31;--gold:#d6b36a;--royal-bg:#f1f1f0}
+.card-theme-royal-diamond{--navy:#0a214b;--navy2:#194b88;--gold:#d8bd7b;--royal-bg:#edf3fb}
+.card-theme-royal-platinum{--navy:#34383e;--navy2:#5a6068;--gold:#e0d3ad;--royal-bg:#f1f2f4}
+.card-theme-royal-heritage .side,.card-theme-royal-heritage .welcome-banner{background:linear-gradient(135deg,#210b35,#54206d 70%,#160b24)!important}
+.card-theme-royal-luxury .side,.card-theme-royal-luxury .welcome-banner{background:linear-gradient(135deg,#08090c,#29252a 70%,#08090c)!important}
+.card-theme-royal-infinity .side,.card-theme-royal-infinity .welcome-banner{background:linear-gradient(135deg,#06142e,#174b82 70%,#06142e)!important}
+.card-theme-royal-elite .side,.card-theme-royal-elite .welcome-banner{background:linear-gradient(135deg,#090a0d,#303137 70%,#08090b)!important}
+.card-theme-royal-diamond .side,.card-theme-royal-diamond .welcome-banner{background:linear-gradient(135deg,#06152f,#1b4c88 70%,#07152b)!important}
+.card-theme-royal-platinum .side,.card-theme-royal-platinum .welcome-banner{background:linear-gradient(135deg,#252a31,#707780 70%,#252a31)!important}
+.card-theme-royal-heritage .side-link.active,.card-theme-royal-luxury .side-link.active,.card-theme-royal-infinity .side-link.active,.card-theme-royal-elite .side-link.active,.card-theme-royal-diamond .side-link.active,.card-theme-royal-platinum .side-link.active{background:#ffffff1b!important;color:var(--gold)!important}
+.card-theme-royal-heritage .gold-btn,.card-theme-royal-luxury .gold-btn,.card-theme-royal-infinity .gold-btn,.card-theme-royal-elite .gold-btn,.card-theme-royal-diamond .gold-btn,.card-theme-royal-platinum .gold-btn{background:var(--gold)!important;color:#171717!important}
+.card-theme-royal-heritage .stat-card,.card-theme-royal-luxury .stat-card,.card-theme-royal-infinity .stat-card,.card-theme-royal-elite .stat-card,.card-theme-royal-diamond .stat-card,.card-theme-royal-platinum .stat-card,.card-theme-royal-heritage .feature-card,.card-theme-royal-luxury .feature-card,.card-theme-royal-infinity .feature-card,.card-theme-royal-elite .feature-card,.card-theme-royal-diamond .feature-card,.card-theme-royal-platinum .feature-card{border-top:2px solid var(--gold)!important}
+.card-theme-royal-heritage .dash-main,.card-theme-royal-luxury .dash-main,.card-theme-royal-infinity .dash-main,.card-theme-royal-elite .dash-main,.card-theme-royal-diamond .dash-main,.card-theme-royal-platinum .dash-main{background:var(--royal-bg)}
+.account-card-visual.tier-royal-heritage{--royal-art:url('/royal-cards/royal-1.png')}
+.account-card-visual.tier-royal-luxury{--royal-art:url('/royal-cards/royal-2.png')}
+.account-card-visual.tier-royal-infinity{--royal-art:url('/royal-cards/royal-3.png')}
+.account-card-visual.tier-royal-elite{--royal-art:url('/royal-cards/royal-4.png')}
+.account-card-visual.tier-royal-diamond{--royal-art:url('/royal-cards/royal-5.png')}
+.account-card-visual.tier-royal-platinum{--royal-art:url('/royal-cards/royal-6.png')}
+
+/* FINAL SIDEBAR HEIGHT FIX — solid full-height panel on desktop and mobile. */
+.dashboard{align-items:stretch;min-height:100vh;min-height:100dvh}
+.dashboard>.side{box-sizing:border-box;display:flex;flex-direction:column;align-self:stretch;flex:0 0 245px;width:245px;min-height:100vh;min-height:100dvh;height:100vh;height:100dvh;position:sticky;top:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:#071827!important;background-image:linear-gradient(180deg,#211a18 0%,#101b24 38%,#071827 100%)!important}
+.dashboard>.side .brand,.dashboard>.side .side-label,.dashboard>.side .side-link,.dashboard>.side .dashboard-service-nav,.dashboard>.side .side-bottom{position:relative;z-index:1}
+.dashboard>.side .side-bottom{margin-top:auto;flex:0 0 auto;padding-top:14px}
+.dashboard>.side .dashboard-service-nav{display:flex;flex-direction:column;gap:2px}
+.dashboard>.side .side-link{flex:0 0 auto;width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:900px){
+ .dashboard{display:block;min-height:100vh;min-height:100dvh}
+ .dashboard>.side{position:relative;top:auto;width:100%;height:auto;min-height:100vh;min-height:100dvh;max-height:none;overflow:visible;display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;padding:18px 16px 24px}
+ .dashboard>.side .brand{flex:0 0 auto;width:100%;margin-bottom:5px}
+ .dashboard>.side .side-label{display:block;margin:24px 0 10px 10px}
+ .dashboard>.side .side-link{display:block;flex:0 0 auto;width:100%;text-align:left;white-space:normal;padding:12px 10px;font-size:12px}
+ .dashboard>.side .dashboard-service-nav{display:flex;flex-direction:column;gap:3px;margin:4px 0 12px}
+ .dashboard>.side .side-bottom{position:static;margin:18px 0 0;padding-top:0;display:block}
+ .dashboard>.side .side-bottom small{display:block}
+}

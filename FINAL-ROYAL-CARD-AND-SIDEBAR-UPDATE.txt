@@ -1,0 +1,20 @@
+HASDEO BANK — FINAL ROYAL CARD + SIDEBAR UPDATE
+
+Included six individual supplied card artworks:
+1. Royal Heritage (purple)
+2. Royal Luxury (black and gold)
+3. Royal Infinity (midnight blue)
+4. Royal Elite (black with gold lion)
+5. Royal Diamond (blue diamond)
+6. Royal Platinum (silver and gold)
+
+The signup form lets a customer select one card and create a unique 4-digit transfer code. The chosen card tier is persisted on the customer record and is used to theme the signed-in dashboard, sidebar, welcome banner, buttons, service workspace and account card. Card upgrade uses the same six choices.
+
+Sidebar correction: desktop sidebar uses a full viewport-height, scrollable panel; mobile sidebar uses a full-width vertical panel with all links and sign-out visible by scrolling. Background remains continuous behind the complete menu.
+
+Existing database is retained. Do not reset Neon. Forgot-password email OTP requires MAIL_USERNAME and MAIL_APP_PASSWORD in Render environment.
+
+Build from this folder:
+  mvn clean package -DskipTests
+
+Educational demo only; not a real bank or payment card service.

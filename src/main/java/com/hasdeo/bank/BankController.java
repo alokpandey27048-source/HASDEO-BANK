@@ -244,7 +244,7 @@ public class BankController {
         Map<String,Object> result=new LinkedHashMap<>();result.put("name",name);result.put("cardNumber",card);result.put("accountNumber",card);result.put("transferCode",code);result.put("accountType",accountType);result.put("cardTier",customer==null?"Royal":customer.getCardTier());result.put("qrToken",customer==null?"":customer.getQrToken());result.put("status",status);result.put("balance",balance);result.put("role",customer==null?"ADMIN":"CUSTOMER");result.put("transactions",tx.stream().map(this::toTransactionMap).toList());return result;
     }
 
-    private static final Set<String> CARD_TIERS=Set.of("Classic","Silver","Gold","Platinum","Royal","Royal Crown","Royal Signature","Royal Legend","Royal Elegance","Royal Infinity","Royal Empire");
+    private static final Set<String> CARD_TIERS=Set.of("Classic","Silver","Gold","Platinum","Royal","Royal Crown","Royal Signature","Royal Legend","Royal Elegance","Royal Infinity","Royal Empire","Royal Heritage","Royal Luxury","Royal Elite","Royal Diamond","Royal Platinum");
     private String validCardTier(String value){String tier=value==null?"Classic":value.trim();if(!CARD_TIERS.contains(tier))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid demo card tier.");return tier;}
     private String newQrToken(){byte[] bytes=new byte[24];new SecureRandom().nextBytes(bytes);return HexFormat.of().formatHex(bytes);}
 

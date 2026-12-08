@@ -1,14 +1,5 @@
-HASDEO BANK ROYAL CARD UPDATE
+HASDEO BANK — EXACT ROYAL ARTWORK UPDATE
 
-Included:
-- Six distinct royal demo card choices: Royal Crown, Royal Signature, Royal Legend, Royal Elegance, Royal Infinity, Royal Empire.
-- Selected card tier is persisted in demo_customers.card_tier and themes the account card and signed-in dashboard.
-- Signup now requires a user-chosen unique 4-digit transfer code. Existing accounts keep their current code.
-- Forgot Password sends a 6-digit OTP to the registered email; OTP expires after 10 minutes and allows at most five attempts.
+Signup and card upgrade now display the six supplied card artwork images: Royal Heritage, Royal Luxury, Royal Infinity, Royal Elite, Royal Diamond, and Royal Platinum. Each customer selection is stored in demo_customers.card_tier and applies its matching sidebar, welcome banner, action/button accents, dashboard background, and account card artwork. Existing customer records are retained; existing tier names remain accepted for compatibility. Signup keeps the unique 4-digit transfer code. Forgot Password OTP workflow remains included and requires Render MAIL_USERNAME and MAIL_APP_PASSWORD.
 
-IMPORTANT EMAIL SETUP:
-Forgot Password requires working Gmail SMTP environment variables on Render: MAIL_USERNAME and MAIL_APP_PASSWORD. ADMIN_ALERT_EMAIL may remain the owner notification address. The customer must have a valid email saved on their account. If SMTP is not configured, the reset request returns a clear setup error.
-
-This is an educational demo only, not a real bank, payment card, or financial service.
-
-Build from the signup_login_work folder with: mvn clean package -DskipTests
+Images are in src/main/resources/static/royal-cards/. Educational demo only; not a real payment card or bank service. Do not reset Neon. Build: mvn clean package -DskipTests
