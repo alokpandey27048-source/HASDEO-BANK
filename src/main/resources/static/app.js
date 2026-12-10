@@ -53,7 +53,8 @@ function syncPageVisibility(){
   const dashboardOpen=!$('dashboard').classList.contains('hidden');
   // Keep the authenticated dashboard independent from the landing page's document flow.
   document.body.classList.toggle('dashboard-active',dashboardOpen);
-  const maintenanceVisible=publicMaintenance&&!isAdminSession&&!dashboardOpen;
+  // Maintenance splash is disabled so a stale database flag cannot hide the live website.
+  const maintenanceVisible=false;
   $('maintenanceScreen').classList.toggle('hidden',!maintenanceVisible);
   document.querySelector('.topbar').classList.toggle('hidden',dashboardOpen||maintenanceVisible);
   document.querySelector('main').classList.toggle('hidden',dashboardOpen||maintenanceVisible);
