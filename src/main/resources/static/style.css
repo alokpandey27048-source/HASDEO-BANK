@@ -368,3 +368,39 @@ html,body{min-height:100%;overflow-x:hidden;}
     opacity: 1 !important;
 }
 /* END SCOPED MY ACCOUNT VALUE FIX */
+
+/* FINAL FIX - ACCOUNT INSIGHTS VALUES ONLY */
+#accountInsights .insight-stat strong,
+#accountInsights .metal-card strong,
+#accountInsights .fx-rate strong,
+#accountInsights .converter-result strong {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    mix-blend-mode: normal !important;
+    text-shadow: none !important;
+}
+
+#accountInsights .converter-result strong {
+    color: #f1d48d !important;
+    -webkit-text-fill-color: #f1d48d !important;
+    font-size: 28px !important;
+}
+
+#accountInsights .insight-stat strong {
+    font-size: 22px !important;
+    font-weight: 700 !important;
+}
+
+#accountInsights .metal-card strong {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+}
+
+#accountInsights .fx-rate strong {
+    font-size: 17px !important;
+    font-weight: 700 !important;
+}
+/* END ACCOUNT INSIGHTS VALUES FIX */
