@@ -105,14 +105,14 @@ async function enterDashboard(role){
   $('dashboard').dataset.role=role;
   document.querySelector('.admin-pill').innerHTML='<span></span> '+(isAdmin?'Admin demo':'Customer demo');
   document.querySelector('.side .brand small').textContent=isAdmin?'ADMIN PORTAL':'CUSTOMER PORTAL';
-  await loadAccount();if(isAdmin)await loadOwnerOverview();
+  await loadAccount();renderAccountInsights();refreshMarketData();if(isAdmin)await loadOwnerOverview();
   const savedLanguage=localStorage.getItem('hasdeoLanguage');if(savedLanguage&&$('languageSelect')){$('languageSelect').value=savedLanguage;$('languageSelect').dispatchEvent(new Event('change'));}
   if(sessionPingTimer)clearInterval(sessionPingTimer);api('/session/ping',{}).catch(()=>{});sessionPingTimer=setInterval(()=>api('/session/ping',{}).catch(()=>{}),20000);
   if(balanceRefreshTimer)clearInterval(balanceRefreshTimer);
   balanceRefreshTimer=setInterval(async()=>{
     if(balanceRefreshBusy || $('dashboard').classList.contains('hidden')) return;
     balanceRefreshBusy=true;
-    try { await loadAccount(); if(isAdmin && !$('ownerPanel').classList.contains('hidden')) await loadOwnerOverview(); }
+    try { await loadAccount(); renderAccountInsights(); if(isAdmin && !$('ownerPanel').classList.contains('hidden')) await loadOwnerOverview(); }
     catch(error) { console.warn('Automatic account refresh skipped:',error.message); }
     finally { balanceRefreshBusy=false; }
   },4000);
@@ -135,6 +135,37 @@ async function loadAccount(){
   renderTransactions(); renderNotifications(); renderQrCode(); updateSavingsGoal();
   $('passwordChangeForm').classList.toggle('hidden',!customer);
 }
+let marketRatesINR=null, marketDataTimestamp=null, marketRefreshBusy=false;
+const marketAssets=[{symbol:'XAU',name:'Gold',unit:'10 g',factor:10/31.1035},{symbol:'XAG',name:'Silver',unit:'1 kg',factor:1000/31.1035},{symbol:'XPT',name:'Platinum',unit:'10 g',factor:10/31.1035},{symbol:'XPD',name:'Palladium',unit:'10 g',factor:10/31.1035}];
+function formatINR(value){return Number.isFinite(Number(value))?'₹'+Number(value).toLocaleString('en-IN',{maximumFractionDigits:2}):'—';}
+function renderAccountInsights(){
+ const balance=Number(latestAccountData?.balance)||0;
+ const bal=$('insightBalance');if(bal)bal.textContent=money(balance);
+ const tx=(latestTransactions||[]).slice(0,100),credits=tx.filter(t=>t.type==='CREDIT').reduce((a,t)=>a+(Number(t.amount)||0),0),debits=tx.filter(t=>t.type==='DEBIT').reduce((a,t)=>a+(Number(t.amount)||0),0);
+ const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ set('creditTotal',formatINR(credits));set('debitTotal',formatINR(debits));set('activityBalance',money(balance));set('activityCount',String(tx.length));
+ const donut=$('activityDonut');if(donut){const total=credits+debits,pct=total?credits/total*100:50;donut.style.background=`conic-gradient(#36b88a 0 ${pct}%,#d6b36a ${pct}% 100%)`;}
+ const bars=$('transactionBars');if(bars){const recent=tx.slice(0,7).reverse(),max=Math.max(1,...recent.map(t=>Number(t.amount)||0));bars.innerHTML=recent.length?recent.map((t,i)=>`<div class="transaction-bar-item"><div class="transaction-bar ${t.type==='CREDIT'?'bar-credit':'bar-debit'}" style="height:${Math.max(8,((Number(t.amount)||0)/max)*100)}%" title="${escapeHtml(t.description||'Transaction')} · ${formatINR(t.amount)}"></div><small>${i+1}</small></div>`).join(''):'<div class="market-empty">No transactions available yet.</div>';}
+}
+async function refreshMarketData(){
+ if(marketRefreshBusy)return;marketRefreshBusy=true;const status=$('marketStatus');if(status)status.textContent='Updating reference prices…';
+ try{
+  const [fxResponse,...metalResponses]=await Promise.all([fetch('https://open.er-api.com/v6/latest/INR',{cache:'no-store'}),...marketAssets.map(a=>fetch(`https://api.gold-api.com/price/${a.symbol}/INR`,{cache:'no-store'}))]);
+  if(!fxResponse.ok)throw new Error('Currency service unavailable');const fx=await fxResponse.json();if(fx.result!=='success'||!fx.rates)throw new Error('Currency rates unavailable');marketRatesINR=fx.rates;marketDataTimestamp=fx.time_last_update_utc||new Date().toISOString();
+  setMarketText('usdInrRate',formatINR(1/Number(fx.rates.USD)));setMarketText('fxUpdated','Updated '+new Date(marketDataTimestamp).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}));
+  const metalData=[];
+  for(let i=0;i<metalResponses.length;i++){const response=metalResponses[i];if(!response.ok)continue;const data=await response.json();if(Number.isFinite(Number(data.price)))metalData.push({...marketAssets[i],price:Number(data.price),updatedAt:data.updatedAtReadable||data.updatedAt});}
+  const gold=metalData.find(x=>x.symbol==='XAU'),silver=metalData.find(x=>x.symbol==='XAG');setMarketText('goldRate',gold?formatINR(gold.price*gold.factor):'Unavailable');setMarketText('silverRate',silver?formatINR(silver.price*silver.factor):'Unavailable');
+  const cards=$('metalCards');if(cards)cards.innerHTML=metalData.length?metalData.map(a=>`<article class="metal-card"><div><span class="metal-symbol">${a.symbol}</span><span class="metal-unit">${a.unit}</span></div><strong>${formatINR(a.price*a.factor)}</strong><small>${a.name} · indicative spot estimate</small><span class="metal-usd">INR converted from live spot / troy oz</span></article>`).join(''):'<div class="market-empty">Metal prices are temporarily unavailable. No sample prices are shown.</div>';
+  const codes=[['USD','US Dollar'],['EUR','Euro'],['GBP','Pound Sterling'],['AED','UAE Dirham'],['CAD','Canadian Dollar'],['AUD','Australian Dollar'],['JPY','Japanese Yen'],['SGD','Singapore Dollar']];const fxBox=$('fxRates');if(fxBox)fxBox.innerHTML=codes.map(([code,name])=>{const rate=1/Number(fx.rates[code]);return Number.isFinite(rate)?`<div class="fx-rate"><small>${code} · ${name}</small><strong>${formatINR(rate)}</strong></div>`:''}).join('');
+  if(status)status.textContent='● Reference data updated';renderCurrencyConversion();
+ }catch(error){if(status)status.textContent='Market data temporarily unavailable';setMarketText('usdInrRate','Unavailable');setMarketText('fxUpdated','Could not retrieve a verified rate');setMarketText('goldRate','Unavailable');setMarketText('silverRate','Unavailable');const cards=$('metalCards');if(cards)cards.innerHTML='<div class="market-empty">Could not connect to the market data provider. Please try refresh later.</div>';const fx=$('fxRates');if(fx)fx.innerHTML='<div class="market-empty">Exchange rates are unavailable. No estimated values are displayed.</div>';console.warn('Market data refresh failed:',error);}
+ finally{marketRefreshBusy=false;}
+}
+function setMarketText(id,value){const el=$(id);if(el)el.textContent=value;}
+function renderCurrencyConversion(){const result=$('currencyResult');if(!result)return;if(!marketRatesINR){result.textContent='Rates unavailable';setMarketText('currencyFormula','Please refresh reference rates.');return;}const amount=Number($('currencyAmount').value),from=$('currencyFrom').value,to=$('currencyTo').value;if(!Number.isFinite(amount)||amount<0){result.textContent='Enter a valid amount';return;}const inr=from==='INR'?amount:amount/Number(marketRatesINR[from]);const converted=to==='INR'?inr:inr*Number(marketRatesINR[to]);if(!Number.isFinite(converted)){result.textContent='Rate unavailable';return;}result.textContent=new Intl.NumberFormat('en-IN',{style:'currency',currency:to,maximumFractionDigits:2}).format(converted);setMarketText('currencyFormula',`${amount.toLocaleString('en-IN')} ${from} = ${converted.toLocaleString('en-IN',{maximumFractionDigits:4})} ${to} · reference rate`);}
+$('refreshMarket')?.addEventListener('click',refreshMarketData);['currencyAmount','currencyFrom','currencyTo'].forEach(id=>$(id)?.addEventListener('input',renderCurrencyConversion));$('swapCurrency')?.addEventListener('click',()=>{const from=$('currencyFrom'),to=$('currencyTo'),v=from.value;from.value=to.value;to.value=v;renderCurrencyConversion();});
+
 function renderTransactions(){
   const query=($('transactionSearch')?.value||'').trim().toLowerCase();const type=$('transactionType')?.value||'ALL';
   const rows=latestTransactions.filter(t=>(type==='ALL'||t.type===type)&&(!query||String(t.description).toLowerCase().includes(query)||String(t.id).toLowerCase().includes(query)||String(t.amount).includes(query)));

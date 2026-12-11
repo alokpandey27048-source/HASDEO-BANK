@@ -1,0 +1,21 @@
+HASDEO BANK — MY ACCOUNT INSIGHTS UPDATE
+
+Included:
+- Added a shared My Account Insights section for customer and admin dashboard sessions.
+- Added account activity donut and latest-transaction bar chart using the signed-in account's loaded demo transactions.
+- Added live indicative gold, silver, platinum and palladium spot estimates converted to INR using Gold API.
+- Added reference currency rates and INR currency converter using ExchangeRate-API Open Access.
+- Added honest unavailable states; no fabricated rates are displayed if a data provider cannot be reached.
+- Improved text contrast in the existing account hero and summary areas without changing the outer website layout or navy/champagne identity.
+
+Important:
+- This is an educational demo dashboard. Account balances and transactions remain demo data; the currency converter does not exchange funds or alter balances.
+- Metal prices are indicative spot estimates, not local jeweller retail quotes. Gold/silver retail prices vary by purity, GST, taxes, dealer premiums and location.
+- Exchange rates are reference rates and may differ from bank/card rates.
+- Market rates are loaded from public third-party APIs in the browser. Their availability, terms and update frequency are controlled by those providers.
+- JavaScript syntax was checked with Node. Maven packaging could not be run in this environment because Maven is not installed. Build and test with the project's Java 17 / Maven environment before deploying.
+
+Files changed:
+- src/main/resources/static/index.html
+- src/main/resources/static/app.js
+- src/main/resources/static/style.css
