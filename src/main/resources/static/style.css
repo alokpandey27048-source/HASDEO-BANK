@@ -402,3 +402,53 @@ html,body{min-height:100%;overflow-x:hidden;}
     color: #aebdca !important;
     opacity: 1 !important;
 }
+
+/* ===== HASDEO BANK EXACT MARKET VALUE VISIBILITY FIX ===== */
+
+#accountInsights #metalCards .metal-card strong,
+#accountInsights #fxRates .fx-rate strong,
+#accountInsights .converter-result #currencyResult {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    mix-blend-mode: normal !important;
+    font-weight: 700 !important;
+    text-shadow: 0 0 1px rgba(255,255,255,.35) !important;
+}
+
+#accountInsights #metalCards .metal-card,
+#accountInsights #fxRates .fx-rate,
+#accountInsights .converter-result {
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+#accountInsights #metalCards .metal-symbol,
+#accountInsights #metalCards .metal-unit,
+#accountInsights #metalCards .metal-card small,
+#accountInsights #metalCards .metal-usd,
+#accountInsights #fxRates .fx-rate small,
+#accountInsights .converter-result small,
+#accountInsights .converter-result span {
+    opacity: 1 !important;
+    visibility: visible !important;
+    -webkit-text-fill-color: #dce6ed !important;
+}
+
+#accountInsights #metalCards .metal-card strong {
+    font-size: 21px !important;
+}
+
+#accountInsights #fxRates .fx-rate strong {
+    font-size: 18px !important;
+}
+
+#accountInsights .converter-result #currencyResult {
+    font-size: 29px !important;
+    color: #f1d48d !important;
+    -webkit-text-fill-color: #f1d48d !important;
+}
+
+/* ===== END EXACT VISIBILITY FIX ===== */
