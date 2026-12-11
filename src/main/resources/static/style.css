@@ -328,3 +328,43 @@ html,body{min-height:100%;overflow-x:hidden;}
 .welcome-banner h2{color:#f3f0e7!important}.welcome-banner h2 em{color:#e0c17b!important}.welcome-banner p{color:#c4d0d4!important}.stat-card>small{color:#aabac1!important}.stat-card .balance,.stat-card .stat-value{color:#f2f4f0!important}.stat-card>span{color:#bdcbd0!important}.account-card-head h2{color:#17364a}.account-detail-grid>div{background:#f7f8f6}.account-detail-grid small{color:#667983!important}.account-detail-grid strong{color:#102d40!important}.card-upgrade-strip small,.card-upgrade-strip span{color:#61747c!important}.card-upgrade-strip strong{color:#142f41!important}
 @media(max-width:950px){.insight-stat-grid,.market-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-rate-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:650px){.account-insights{margin-top:18px}.insights-heading{align-items:flex-start;gap:12px}.insights-heading h2{font-size:26px}.insight-stat-grid{grid-template-columns:1fr 1fr;gap:8px}.insight-stat{padding:13px}.insight-stat strong{font-size:17px}.insight-main-grid{grid-template-columns:1fr}.insight-panel{padding:15px}.activity-chart-wrap{gap:15px}.activity-donut{width:116px;height:116px;flex-basis:116px}.market-cards{grid-template-columns:1fr 1fr}.fx-rate-grid{grid-template-columns:1fr 1fr}.converter-controls{grid-template-columns:1fr 1fr}.swap-currency{grid-column:1/-1;grid-row:2;width:100%;height:34px}.converter-controls label:last-child{grid-column:1/-1}.converter-result strong{font-size:22px}}
+
+/* HASDEO BANK - SCOPED MY ACCOUNT VALUE FIX */
+#accountInsights #metalCards .metal-card > strong,
+#accountInsights #fxRates .fx-rate > strong,
+#accountInsights .converter-result > strong {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    mix-blend-mode: normal !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+#accountInsights .converter-result > strong {
+    color: #f1d48d !important;
+    -webkit-text-fill-color: #f1d48d !important;
+    font-size: 26px !important;
+}
+
+#accountInsights #metalCards .metal-card > strong {
+    font-size: 21px !important;
+}
+
+#accountInsights #fxRates .fx-rate > strong {
+    font-size: 18px !important;
+}
+
+/* Supporting labels */
+#accountInsights #metalCards .metal-card small,
+#accountInsights #metalCards .metal-card .metal-usd,
+#accountInsights #fxRates .fx-rate small,
+#accountInsights .converter-result small,
+#accountInsights .converter-result span {
+    color: #c2cfda !important;
+    -webkit-text-fill-color: #c2cfda !important;
+    opacity: 1 !important;
+}
+/* END SCOPED MY ACCOUNT VALUE FIX */
