@@ -448,3 +448,34 @@ html,body{min-height:100%;overflow-x:hidden;}
 .account-insights .insight-panel-head small { color: #d0dce1 !important; }
 .account-insights .market-status,
 .account-insights .insight-live { color: #f0d58e !important; opacity: 1 !important; }
+
+/* HASDEO BANK — additive futuristic motion layer. Existing layout and palette are preserved. */
+:root{--hb-motion-fast:180ms;--hb-motion:420ms;--hb-ease:cubic-bezier(.2,.75,.25,1);--hb-glow:rgba(214,179,106,.22)}
+@keyframes hbFadeUp{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes hbModalIn{from{opacity:0;transform:translate3d(0,22px,0) scale(.975);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes hbGoldPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,179,106,0)}50%{box-shadow:0 0 0 7px rgba(214,179,106,.09)}}
+@keyframes hbOrbit{to{transform:rotate(360deg)}}
+@keyframes hbRipple{to{transform:scale(2.8);opacity:0}}
+@keyframes hbChatIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.hero-art .orbit-one{animation:hbOrbit 42s linear infinite}.hero-art .orbit-two{animation:hbOrbit 58s linear infinite reverse}.hero-art .bank-card{transition:transform .65s var(--hb-ease),box-shadow .65s var(--hb-ease)}
+.hero-art .bank-card:hover{transform:translateY(-9px) rotate(-4deg);box-shadow:0 38px 95px #0009,0 0 28px var(--hb-glow)}
+.float-note{animation:hbFadeUp .8s .25s both}.service-grid article,.stat-card,.action-card,.owner-setting-card,.dashboard-service-card,.account-card-visual,.workspace-stat,.workspace-panel{transition:transform var(--hb-motion) var(--hb-ease),box-shadow var(--hb-motion) var(--hb-ease),border-color var(--hb-motion) var(--hb-ease)}
+.service-grid article:hover,.stat-card:hover,.action-card:hover,.owner-setting-card:hover,.dashboard-service-card:hover,.workspace-stat:hover{transform:translateY(-4px);box-shadow:0 16px 38px rgba(7,24,39,.09);border-color:#d6b36a88}
+button,a,.side-link,.service-grid article,.account-card-visual{ -webkit-tap-highlight-color:transparent }
+button:not(:disabled),a,.side-link{transition:filter var(--hb-motion-fast) ease,transform var(--hb-motion-fast) ease,box-shadow var(--hb-motion-fast) ease}
+button:not(:disabled):active,.side-link:active{transform:scale(.975)}
+.gold-btn:hover,.dark-btn:hover,.nav-login:hover,.outline-btn:hover{filter:brightness(1.07);box-shadow:0 7px 22px rgba(214,179,106,.18)}
+.modal:not(.hidden),.service-workspace:not(.hidden),.card-upgrade-modal:not(.hidden){animation:hbModalIn .38s var(--hb-ease) both}
+.modal:not(.hidden) .modal-card,.service-workspace:not(.hidden) .service-workspace-shell{animation:hbModalIn .48s var(--hb-ease) both}
+.toast.show{animation:hbFadeUp .28s var(--hb-ease) both}
+.dashboard .dash-main>*{animation:hbFadeUp .55s var(--hb-ease) both}.dashboard .dash-main>*:nth-child(2){animation-delay:55ms}.dashboard .dash-main>*:nth-child(3){animation-delay:100ms}.dashboard .dash-main>*:nth-child(4){animation-delay:145ms}
+.hb-enter{animation:hbFadeUp .38s var(--hb-ease) both}.hb-tap{animation:hbGoldPulse .42s ease}
+.hb-ripple-host{position:relative;overflow:hidden}.hb-ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(214,179,106,.32);width:24px;height:24px;transform:scale(0);animation:hbRipple .55s ease-out forwards;z-index:5}
+/* Floating assistant uses the existing server-side /support/ai endpoint. */
+#hasdeoAiLauncher{position:fixed;right:24px;bottom:24px;z-index:60;width:58px;height:58px;border-radius:50%;border:1px solid #d6b36a;background:linear-gradient(145deg,#17394d,#071827);color:#e4c77f;box-shadow:0 12px 34px #07182755,0 0 0 5px #d6b36a16;font-size:24px;display:grid;place-items:center;cursor:pointer;animation:hbGoldPulse 3.5s ease-in-out infinite}
+#hasdeoAiLauncher:hover{transform:translateY(-4px) scale(1.04)}
+#hasdeoAiPanel{position:fixed;right:24px;bottom:94px;width:min(370px,calc(100vw - 30px));height:min(510px,calc(100vh - 125px));z-index:61;background:#fbfaf6;border:1px solid #d6b36a88;box-shadow:0 24px 80px #07182755;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;transform-origin:bottom right}
+#hasdeoAiPanel.hb-ai-closed{display:none}#hasdeoAiPanel.hb-ai-open{animation:hbModalIn .28s var(--hb-ease) both}
+.hb-ai-head{background:linear-gradient(110deg,#071827,#17394d);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between}.hb-ai-title{font:17px Georgia,serif}.hb-ai-title small{display:block;font:8px 'DM Mono',monospace;letter-spacing:1.4px;color:#d6b36a;margin-top:5px}.hb-ai-close{border:0;background:transparent;color:#e7d5a6;font-size:24px;padding:0 5px}.hb-ai-messages{flex:1;overflow:auto;padding:14px;background:linear-gradient(#fbfaf6,#f2f0e9)}.hb-ai-msg{max-width:88%;padding:10px 12px;margin:0 0 10px;border-radius:10px;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;animation:hbChatIn .22s ease both}.hb-ai-msg.bot{background:#fff;border:1px solid #e8e2d3;color:#263946;border-top-left-radius:3px}.hb-ai-msg.user{margin-left:auto;background:#102c3e;color:#fff;border-top-right-radius:3px}.hb-ai-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #e7e0d2;background:#fff}.hb-ai-compose input{min-width:0;flex:1;border:1px solid #dfe2dc;padding:11px;border-radius:5px;font-size:12px;outline:none}.hb-ai-compose input:focus{border-color:#b39458}.hb-ai-compose button{border:0;background:#d6b36a;color:#102333;padding:0 14px;border-radius:5px;font-weight:700}.hb-ai-disclaimer{font-size:9px;color:#7f8b8e;padding:0 13px 10px;background:#fff}
+@media(max-width:600px){#hasdeoAiLauncher{right:15px;bottom:15px;width:53px;height:53px}#hasdeoAiPanel{right:10px;bottom:77px;width:calc(100vw - 20px);height:min(490px,calc(100vh - 100px))}.hero-art .orbit-one,.hero-art .orbit-two{animation-duration:75s}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

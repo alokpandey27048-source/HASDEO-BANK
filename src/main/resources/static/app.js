@@ -556,3 +556,53 @@ $('closeServiceWorkspace').addEventListener('click',()=>{$('serviceWorkspace').c
 $('serviceWorkspace').addEventListener('click',e=>{if(e.target===$('serviceWorkspace')){$('serviceWorkspace').classList.add('hidden');document.body.style.overflow='';}});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('serviceWorkspace').classList.contains('hidden')){$('serviceWorkspace').classList.add('hidden');document.body.style.overflow='';}});
 installServiceTiles();
+
+/* HASDEO BANK 2050 additive interaction and AI layer. Keeps existing routes and workflows. */
+(function hasdeoFuturisticLayer(){
+  if(window.__hasdeoFuturisticLayerLoaded)return;window.__hasdeoFuturisticLayerLoaded=true;
+  const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Animate panels whenever the existing app reveals them; do not change their visibility logic.
+  if(!reduceMotion&&'MutationObserver'in window){
+    const revealObserver=new MutationObserver(records=>records.forEach(record=>{
+      if(record.type!=='attributes'||record.attributeName!=='class')return;
+      const el=record.target;if(!(el instanceof HTMLElement))return;
+      if(!el.classList.contains('hidden')&&!el.dataset.hbNoReveal){
+        el.classList.remove('hb-enter');void el.offsetWidth;el.classList.add('hb-enter');
+        window.setTimeout(()=>el.classList.remove('hb-enter'),520);
+      }
+    }));
+    revealObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  }
+  // Gold ripple and brief touch feedback for existing controls, with original handlers untouched.
+  document.addEventListener('pointerdown',event=>{
+    const target=event.target.closest('button,.side-link,.service-grid article,.dashboard-service-card');
+    if(!target||target.disabled||reduceMotion)return;
+    target.classList.add('hb-ripple-host','hb-tap');window.setTimeout(()=>target.classList.remove('hb-tap'),450);
+    const rect=target.getBoundingClientRect(),r=document.createElement('span');r.className='hb-ripple';
+    const size=Math.max(rect.width,rect.height);r.style.width=r.style.height=size+'px';
+    r.style.left=(event.clientX-rect.left-size/2)+'px';r.style.top=(event.clientY-rect.top-size/2)+'px';target.appendChild(r);
+    window.setTimeout(()=>r.remove(),600);
+  },{passive:true});
+  // Floating AI assistant calls the project's existing authenticated/server-side support AI.
+  if(!document.getElementById('hasdeoAiLauncher')){
+    const launcher=document.createElement('button');launcher.id='hasdeoAiLauncher';launcher.type='button';launcher.title='Open HASDEO AI assistant';launcher.setAttribute('aria-label','Open HASDEO AI assistant');launcher.textContent='✦';
+    const panel=document.createElement('section');panel.id='hasdeoAiPanel';panel.className='hb-ai-closed';panel.setAttribute('aria-label','HASDEO AI assistant');
+    panel.innerHTML='<div class="hb-ai-head"><div class="hb-ai-title">HASDEO Help AI<small>SMART BANKING DEMO ASSISTANT</small></div><button type="button" class="hb-ai-close" aria-label="Close assistant">×</button></div><div class="hb-ai-messages" aria-live="polite"><div class="hb-ai-msg bot">Hello! I’m HASDEO Help AI. Ask me about demo accounts, dashboard features, transactions or website support. Never share passwords, OTPs or private banking details.</div></div><form class="hb-ai-compose"><input maxlength="1200" autocomplete="off" aria-label="Ask HASDEO AI" placeholder="Ask HASDEO AI…"><button type="submit">Send</button></form><div class="hb-ai-disclaimer">Educational demo assistant · AI availability depends on server configuration.</div>';
+    document.body.append(launcher,panel);
+    const messages=panel.querySelector('.hb-ai-messages'),form=panel.querySelector('form'),input=form.querySelector('input'),send=form.querySelector('button');
+    const history=[];
+    function add(role,text){const item=document.createElement('div');item.className='hb-ai-msg '+(role==='user'?'user':'bot');item.textContent=text;messages.appendChild(item);messages.scrollTop=messages.scrollHeight;}
+    launcher.addEventListener('click',()=>{const open=panel.classList.contains('hb-ai-closed');panel.classList.toggle('hb-ai-closed',!open);panel.classList.toggle('hb-ai-open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();});
+    panel.querySelector('.hb-ai-close').addEventListener('click',()=>{panel.classList.add('hb-ai-closed');panel.classList.remove('hb-ai-open');launcher.setAttribute('aria-expanded','false');});
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
+      add('user',message);history.push({role:'user',content:message});input.value='';send.disabled=true;send.textContent='…';
+      const typing=document.createElement('div');typing.className='hb-ai-msg bot';typing.textContent='HASDEO AI is thinking…';messages.appendChild(typing);messages.scrollTop=messages.scrollHeight;
+      try{
+        const result=await api('/support/ai',{message,history:history.slice(-8),name:latestAccountData?.name||'',email:''});
+        typing.remove();const answer=result&&result.answer?String(result.answer):'I could not find an answer just now. Please try again.';add('assistant',answer);history.push({role:'assistant',content:answer});
+      }catch(error){typing.remove();add('assistant','I’m temporarily unable to connect. Please check that the AI service is configured, or use the existing Support Centre.');}
+      finally{send.disabled=false;send.textContent='Send';input.focus();}
+    });
+  }
+})();
