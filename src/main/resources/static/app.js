@@ -561,18 +561,8 @@ installServiceTiles();
 (function hasdeoFuturisticLayer(){
   if(window.__hasdeoFuturisticLayerLoaded)return;window.__hasdeoFuturisticLayerLoaded=true;
   const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Animate panels whenever the existing app reveals them; do not change their visibility logic.
-  if(!reduceMotion&&'MutationObserver'in window){
-    const revealObserver=new MutationObserver(records=>records.forEach(record=>{
-      if(record.type!=='attributes'||record.attributeName!=='class')return;
-      const el=record.target;if(!(el instanceof HTMLElement))return;
-      if(!el.classList.contains('hidden')&&!el.dataset.hbNoReveal){
-        el.classList.remove('hb-enter');void el.offsetWidth;el.classList.add('hb-enter');
-        window.setTimeout(()=>el.classList.remove('hb-enter'),520);
-      }
-    }));
-    revealObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
-  }
+  // No document-wide MutationObserver: the existing interface has many dynamic
+  // class updates. CSS handles modal entrance motion without watching the whole DOM.
   // Gold ripple and brief touch feedback for existing controls, with original handlers untouched.
   document.addEventListener('pointerdown',event=>{
     const target=event.target.closest('button,.side-link,.service-grid article,.dashboard-service-card');

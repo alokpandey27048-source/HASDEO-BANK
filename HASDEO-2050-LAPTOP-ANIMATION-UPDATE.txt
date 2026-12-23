@@ -1,0 +1,25 @@
+HASDEO BANK — 2050 LAPTOP + RESPONSIVE ANIMATION UPDATE
+
+Base: Existing HASDEO BANK FUTURISTIC ANIMATED AI project archive.
+
+Updated files:
+- src/main/resources/static/style.css
+  * Added laptop breakpoints for common 1366px, 1280px, 1100px and 1024px viewports.
+  * Repaired responsive layout behavior for navigation, hero, service cards, customer dashboard, sidebar, tables, modal and AI assistant.
+  * Added fluid sizing, min-width safeguards, overflow handling and keyboard focus visibility.
+  * Added a restrained futuristic motion layer: animated ambient hero grid, orbit rings, floating bank card, hover lift, ripple feedback and AI launcher pulse.
+  * Respects prefers-reduced-motion and touch devices.
+- src/main/resources/static/index.html
+  * Bumped static asset query versions to avoid stale browser cache after deployment.
+
+Existing Java backend, API routes, database configuration, authentication, customer/admin features, account logic, and card assets were not intentionally changed.
+
+Validation:
+- Node.js syntax check passed for app.js.
+- CSS brace-balance and responsive breakpoint smoke checks passed.
+- Maven package could not be run in this environment because Maven is not installed. Run `mvn clean test package` in the project root on the Windows machine before deployment.
+
+Important:
+- This is an educational banking demo, not a licensed bank or real-money payment service.
+- AI replies still require the existing server-side AI configuration.
+- Animations are intentionally performance-conscious; reduced-motion preferences are respected.

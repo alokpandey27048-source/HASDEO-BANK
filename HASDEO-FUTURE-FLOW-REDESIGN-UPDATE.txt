@@ -1,0 +1,27 @@
+HASDEO BANK — FUTURE-FLOW REDESIGN UPDATE
+
+Base used:
+  HASDEO-BANK-2050-BROWSER-HANG-FIX.zip (latest available Library project archive)
+
+What changed:
+- Added a futuristic side-flow / light-ribbon visual treatment to the landing hero.
+- Added subtle animated rings, data-light sweeps, glass-style surfaces, and premium navy / champagne / cyan accents.
+- Updated the dashboard, account card, service tiles, support section, and AI launcher styling.
+- Kept existing HTML control IDs, forms, event handlers, API routes, Java backend, database configuration, and banking demo workflows intact.
+- Removed the document-wide MutationObserver from the animation layer to avoid watching every class update across the full page. Existing CSS handles modal entrance effects.
+- Used CSS-only motion (no canvas, WebGL, or animation loop in JavaScript).
+- Added reduced-motion and small-screen fallbacks.
+- Bumped CSS/JS cache-busting query versions in index.html.
+
+Validation performed here:
+- Node syntax check: app.js passed.
+- CSS opening/closing brace count: matched.
+- ZIP integrity: checked after packaging.
+
+Build limitation:
+- Maven is not installed in this editing environment, so a Maven package build could not be run here.
+- This update has not been deployed to Render. Deployment still requires pushing the project to the connected GitHub repository and a successful Render deploy.
+
+Important:
+- This is an educational banking demo, not a licensed bank or real payment system.
+- Keep Render secrets, database credentials, AI API keys, and Google Drive credentials private; do not put them in the ZIP or GitHub.
