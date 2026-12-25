@@ -1,0 +1,5 @@
+HASDEO BANK — EXACT ROYAL ARTWORK UPDATE
+
+Signup and card upgrade now display the six supplied card artwork images: Royal Heritage, Royal Luxury, Royal Infinity, Royal Elite, Royal Diamond, and Royal Platinum. Each customer selection is stored in demo_customers.card_tier and applies its matching sidebar, welcome banner, action/button accents, dashboard background, and account card artwork. Existing customer records are retained; existing tier names remain accepted for compatibility. Signup keeps the unique 4-digit transfer code. Forgot Password OTP workflow remains included and requires Render MAIL_USERNAME and MAIL_APP_PASSWORD.
+
+Images are in src/main/resources/static/royal-cards/. Educational demo only; not a real payment card or bank service. Do not reset Neon. Build: mvn clean package -DskipTests

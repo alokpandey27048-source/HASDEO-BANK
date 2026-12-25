@@ -1,0 +1,14 @@
+HASDEO BANK — STABILITY + MOTION UPDATE
+
+This update preserves the existing Spring Boot backend, API routes, database integration, account workflows, owner panel, and original visual layout.
+
+Changes in this package:
+- Removed the whole-document MutationObserver used for reveal animations. The site uses its existing CSS motion and delegated button feedback instead.
+- Slowed automatic account refresh from 4 seconds to 15 seconds and skips it while the browser tab is hidden.
+- Slowed session keepalive to 60 seconds and skips it in hidden tabs.
+- Slowed public status polling to 60 seconds and skips it in hidden tabs.
+- Presence refresh now runs every 30 seconds only while the owner panel is visible; switching owner tabs clears the previous timer.
+- Decorative CSS animations pause while the browser tab is hidden.
+- Updated static asset cache version so browsers request the new files.
+
+Important: This is a source-code stability improvement, not proof of a live deployment. Build and test locally, then push/deploy through the user's authorized GitHub/Render workflow. External AI still requires the configured server-side AI key.
